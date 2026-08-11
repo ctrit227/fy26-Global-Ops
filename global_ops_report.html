@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Experience Survey 2026 — Global Operations Read</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+  :root{
+    --navy: #16324F; --navy-deep: #0D2036; --paper: #FBF9F4;
+    --orange: #E2762B; --orange-soft: #F5C89B; --blue-line: #2E6E9E;
+    --ink: #1D2A33; --ink-soft: #56636B; --line: #DAD3C3;
+    --good: #3E7C5A; --bad: #B14A3A; --radius: 4px;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:'IBM Plex Sans', sans-serif; font-size:16px; line-height:1.55; }
+  h1,h2,h3,h4{ font-family:'Space Grotesk', sans-serif; color:var(--navy-deep); margin:0 0 .4em 0; letter-spacing:-0.01em; }
+
+  header.masthead{
+    background:linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 62%, var(--blue-line) 100%);
+    color:#fff; padding:56px 8vw 40px; position:relative; overflow:hidden;
+  }
+  header.masthead::after{ content:""; position:absolute; right:-6vw; top:-10vw; width:38vw; height:38vw; border-radius:50%; border:2px solid rgba(255,255,255,0.08); }
+  .eyebrow{ font-family:'IBM Plex Mono', monospace; text-transform:uppercase; letter-spacing:.14em; font-size:.75rem; color:var(--orange-soft); margin-bottom:12px; }
+  header.masthead h1{ color:#fff; font-size:clamp(1.8rem, 3.6vw, 2.7rem); max-width:18ch; font-weight:600; }
+  .headline-stats{ display:flex; gap:32px; margin-top:32px; flex-wrap:wrap; position:relative; z-index:2; }
+  .headline-stats .stat .num{ font-family:'Space Grotesk'; font-size:1.9rem; font-weight:700; color:var(--orange-soft); line-height:1; }
+  .headline-stats .stat .lbl{ font-size:.8rem; color:#C4D2DD; margin-top:4px; max-width:18ch; }
+
+  nav.toc{
+    position:sticky; top:0; z-index:50; background:rgba(251,249,244,0.95); backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line); padding:0 8vw; display:flex; gap:2px; overflow-x:auto;
+  }
+  nav.toc a{ color:var(--ink-soft); text-decoration:none; font-size:.82rem; font-weight:500; padding:13px 14px; white-space:nowrap; border-bottom:2px solid transparent; transition:.15s; }
+  nav.toc a:hover{ color:var(--navy-deep); border-bottom-color:var(--orange); }
+
+  main{ padding:0 8vw; max-width:1180px; margin:0 auto; }
+  section{ padding:44px 0; border-bottom:1px solid var(--line); }
+  section:last-of-type{ border-bottom:none; }
+  .section-head{ display:flex; align-items:baseline; gap:14px; margin-bottom:18px; }
+  .section-num{ font-family:'IBM Plex Mono'; color:var(--orange); font-size:.85rem; font-weight:500; }
+  section h2{ font-size:1.5rem; }
+  .lede{ color:var(--ink-soft); max-width:74ch; margin-bottom:20px; font-size:.94rem; }
+
+  .qblock{ margin-bottom:40px; }
+  .qblock h3{ font-size:1.02rem; margin-bottom:2px; }
+  .qblock .qmeta{ font-family:'IBM Plex Mono'; font-size:.74rem; color:var(--ink-soft); margin-bottom:10px; }
+  .chart-wrap{ background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:16px 16px 6px; margin:10px 0; }
+  .legend-row{ display:flex; gap:18px; flex-wrap:wrap; font-size:.8rem; color:var(--ink-soft); margin:4px 0 2px; }
+  .legend-row .swatch{ display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px; }
+
+  .table-wrap{ overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius); }
+  table{ border-collapse:collapse; width:100%; min-width:640px; font-size:.9rem; }
+  thead th{ background:var(--navy-deep); color:#fff; text-align:left; padding:10px 13px; font-weight:500; font-family:'IBM Plex Mono'; font-size:.74rem; text-transform:uppercase; letter-spacing:.04em; }
+  tbody td, tbody th{ padding:9px 13px; border-top:1px solid var(--line); text-align:left; }
+  tbody th{ font-weight:600; color:var(--navy-deep); background:#F4EFE3; }
+  tbody tr:nth-child(even) td{ background:#F6F3EC; }
+  td.num, th.num{ font-family:'IBM Plex Mono'; text-align:right; }
+  .flag-row td, .flag-row th{ background:#FBEDE6 !important; }
+  .tag{ display:inline-block; font-family:'IBM Plex Mono'; font-size:.7rem; padding:2px 7px; border-radius:20px; margin-left:6px; font-weight:500; }
+  .tag.gap-low{ background:#E1EEE5; color:var(--good); }
+  .tag.gap-high{ background:#F6E1DB; color:var(--bad); }
+  .note{ font-size:.84rem; color:var(--ink-soft); margin-top:10px; padding-left:14px; border-left:2px solid var(--orange-soft); }
+
+  .quote-grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:6px; }
+  @media (max-width:860px){ .quote-grid{ grid-template-columns:1fr; } }
+  .quote-col h4{ font-family:'IBM Plex Mono'; text-transform:uppercase; font-size:.76rem; letter-spacing:.06em; margin-bottom:12px; }
+  .quote-col.neg h4{ color:var(--bad); }
+  .quote-col.pos h4{ color:var(--good); }
+  blockquote{ margin:0 0 12px 0; padding:13px 15px; background:#fff; border:1px solid var(--line); border-radius:var(--radius); font-size:.88rem; white-space:pre-wrap; }
+  blockquote .site-tag{ display:block; font-family:'IBM Plex Mono'; font-size:.7rem; color:var(--ink-soft); margin-top:8px; text-transform:uppercase; letter-spacing:.04em; }
+
+  .leaderboard{ display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:12px; margin-top:8px; }
+  .lb-card{ background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; }
+  .lb-card .count{ font-family:'Space Grotesk'; font-size:1.6rem; font-weight:700; color:var(--orange); }
+  .lb-card .name{ font-weight:600; color:var(--navy-deep); margin-top:2px; }
+  .lb-card .site{ font-size:.76rem; color:var(--ink-soft); font-family:'IBM Plex Mono'; margin-top:2px; }
+
+  .matrix-wrap{ overflow-x:auto; }
+  table.matrix{ min-width:720px; }
+  table.matrix td.cell{ font-family:'IBM Plex Mono'; text-align:center; font-weight:500; color:var(--navy-deep); }
+  table.matrix td.cell[data-v="0"]{ color:#C7BFAE; }
+
+  footer{ padding:32px 8vw 56px; color:var(--ink-soft); font-size:.8rem; max-width:1180px; margin:0 auto; }
+  footer .line{ height:1px; background:var(--line); margin-bottom:22px; }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <h1>Staff Experience Survey 2026</h1>
+</header>
+
+<nav class="toc">
+  <a href="#synthesis">Local vs. Global Synthesis</a>
+  <a href="#words">In Their Own Words</a>
+  <a href="#shoutouts">Shoutouts</a>
+</nav>
+
+<main>
+
+  <section id="synthesis">
+    <div class="section-head"><span class="section-num">01</span><h2>Local vs. global, side by side</h2></div>
+    <div class="legend-row">
+      <span><span class="swatch" style="background:#16324F;"></span>Local</span>
+      <span><span class="swatch" style="background:#E2762B;"></span>Global</span>
+    </div>
+    <h3 style="font-size:1rem; margin-top:18px;">"I am satisfied with my current role at my local site" vs. "I am satisfied with my involvement in global projects and initiatives"</h3>
+    <div class="chart-wrap" style="height:280px;"><canvas id="pairRoleInvolve"></canvas></div>
+    <h3 style="font-size:1rem; margin-top:24px;">"I feel seen, heard, and supported as an individual at my local site" vs. "...within the global organization"</h3>
+    <div class="chart-wrap" style="height:280px;"><canvas id="pairSeenHeard"></canvas></div>
+    <h3 style="font-size:1rem; margin-top:24px;">"I see PeacePlayers' core values reflected in my daily work" vs. "...in global programming and workspaces"</h3>
+    <div class="chart-wrap" style="height:280px;"><canvas id="pairCoreValues"></canvas></div>
+
+    <h3 style="font-size:1rem; margin-top:28px;">Local–global gap, ranked by site</h3>
+    <div class="chart-wrap" style="height:280px;"><canvas id="gapChart"></canvas></div>
+    <p class="note">Three respondents rated global higher than local: one Detroit (3.25→3.75), one South Africa (2.75→3.25), one GST (4.25→4.50). GST's local and global averages are identical (4.20 both), the only site where that's true.</p>
+  </section>
+
+  <section id="words">
+    <div class="section-head"><span class="section-num">02</span><h2>In their own words</h2></div>
+
+    <h3 style="font-size:1.05rem; margin-top:8px;">"Can you tell us more about why you chose your answer to Question 4?" (global involvement)</h3>
+    <div class="quote-grid">
+      <div class="quote-col neg">
+        <h4>Scored 2/5</h4>
+        <blockquote>I'm hoping we can build more global projects and initiatives in the future. I'm not satisfied with the amount currently. <span class="site-tag">Global Support Team</span></blockquote>
+        <blockquote>I feel like I&rsquo;m not involved enough <span class="site-tag">South Africa</span></blockquote>
+        <blockquote>Last time we had a global involvement, our ideas were not acknowledged.<span class="site-tag">South Africa</span></blockquote>
+        <blockquote>I have little/no involvement with global. Our site runs like it's own company rather than feeling like something that is a part of something bigger.<span class="site-tag">Northern Ireland</span></blockquote>
+        <blockquote>Outside of attending calls, I have no involvement in global projects and initiatives. <span class="site-tag">Detroit</span></blockquote>
+      </div>
+      <div class="quote-col pos">
+        <h4>Scored 5/5</h4>
+        <blockquote>Because  I'm very passionate and accountable person who always focus,confidential,stay motivated <span class="site-tag">South Africa</span></blockquote>
+        <blockquote>Working together Globally been amazing ,new ideas across the sites <span class="site-tag">South Africa</span></blockquote>
+        <blockquote>I am satisfied with my current level of involvement in global projects and initiatives and appreciate opportunities to contribute when they align with my role and organizational priorities.<span class="site-tag">Baltimore</span></blockquote>
+      </div>
+    </div>
+
+    <h3 style="font-size:1.05rem; margin-top:36px;">"Can you tell us more about why you chose your answer to Question 8?" (global team understands my site)</h3>
+    <div class="quote-grid">
+      <div class="quote-col neg">
+        <h4>Scored 2/5</h4>
+        <blockquote>NI from the outside seems to be different in the way we run our projects so i'm unsure if global grasps the full scope of what we do and therefore i'm unsure if they know the needs to keep our site running  <span class="site-tag">Northern Ireland</span></blockquote>
+        <blockquote>The global team hasn't taken the time to fully visit SA and understand our funding issues, lack of resources, our history as a country and the dynamics right now in our country. They believe that a created blueprint will fit all sites and all situations and that things should be happening how they expect them to happen. Only a few global people have taken their time to actually educate themselves related to SA and our needs.<span class="site-tag">South Africa</span></blockquote>
+        <blockquote>In order for another site to get full understanding of another site ,one must be willing to listen to another to get the better understanding of what truly going on.<span class="site-tag">South Africa</span></blockquote>
+        <blockquote>I do not believe they understand the realities of my site based on LDP requirements in terms of recruitement of participants.<span class="site-tag">South Africa</span></blockquote>
+        <blockquote>I feel like our site functions without much global input so I don't feel like the global team understands what it is like here as they do not play a role in our functioning (to my knowledge)<span class="site-tag">Northern Ireland</span></blockquote>
+      </div>
+      <div class="quote-col pos">
+        <h4>Scored 5/5</h4>
+        <blockquote>I work within the global team....<span class="site-tag">Global Support Team</span></blockquote>
+        <blockquote>I believe as much as most of us don't know each other in the global space but we all got the same mission and vision for the growing leaders<span class="site-tag">South Africa</span></blockquote>
+        <blockquote>The main people I communicate with from the global team truly understand the challenges of my site and are gracious and helpful.<span class="site-tag">Middle East</span></blockquote>
+        <blockquote>I believe the global team has a good understanding of our site's realities and needs and demonstrates a commitment to supporting our work effectively.<span class="site-tag">Baltimore</span></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section id="shoutouts">
+    <div class="section-head"><span class="section-num">03</span><h2>Core-values shoutouts</h2></div>
+    <p class="lede">"Whole site," "all my coworkers," and "myself" count as one shoutout for the respondent's own site. 26 of 38 responded; no Middle East respondent did.</p>
+
+    <h3 style="margin-top:8px; font-size:1.05rem;">Individual leaderboard</h3>
+    <div class="chart-wrap" style="height:340px;"><canvas id="leaderboardChart"></canvas></div>
+
+    <h3 style="margin-top:36px; font-size:1.05rem;">Shoutouts received, by site</h3>
+    <div class="chart-wrap" style="height:280px;"><canvas id="shoutoutSiteChart"></canvas></div>
+
+    <h3 style="margin-top:36px; font-size:1.05rem;">Which site shouts out which site</h3>
+    <p class="lede">Rows are the respondent's site, columns are who they named.</p>
+    <div class="matrix-wrap">
+      <table class="matrix">
+        <thead><tr><th>From \ To</th><th class="num">South Africa</th><th class="num">N. Ireland</th><th class="num">GST</th><th class="num">Detroit</th><th class="num">Baltimore</th><th class="num">Brooklyn</th><th class="num">Middle East</th><th class="num">LA</th></tr></thead>
+        <tbody>
+          <tr><th>South Africa</th><td class="cell" data-v="7">7</td><td class="cell" data-v="3">3</td><td class="cell" data-v="1">1</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td><td class="cell" data-v="1">1</td><td class="cell" data-v="1">1</td><td class="cell" data-v="1">1</td></tr>
+          <tr><th>Northern Ireland</th><td class="cell" data-v="0">0</td><td class="cell" data-v="4">4</td><td class="cell" data-v="1">1</td><td class="cell" data-v="1">1</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td></tr>
+          <tr><th>Global Support Team</th><td class="cell" data-v="0">0</td><td class="cell" data-v="2">2</td><td class="cell" data-v="1">1</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td><td class="cell" data-v="2">2</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td></tr>
+          <tr><th>Detroit</th><td class="cell" data-v="0">0</td><td class="cell" data-v="1">1</td><td class="cell" data-v="0">0</td><td class="cell" data-v="3">3</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td></tr>
+          <tr><th>Baltimore</th><td class="cell" data-v="0">0</td><td class="cell" data-v="1">1</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td><td class="cell" data-v="3">3</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td></tr>
+          <tr><th>Brooklyn</th><td class="cell" data-v="1">1</td><td class="cell" data-v="1">1</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td><td class="cell" data-v="1">1</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td></tr>
+          <tr><th>Middle East</th><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td><td class="cell" data-v="0">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="line"></div>
+  Staff Experience Survey 2026 · Prepared for Global Operations Team · Source: PeacePlayers Staff Experience Survey 2026 raw response export
+</footer>
+
+<script>
+Chart.register(ChartDataLabels);
+
+function baseOpts(extra) {
+  return Object.assign({
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { backgroundColor: "#16324F", padding: 10, cornerRadius: 4, titleFont:{size:12}, bodyFont:{size:13, weight:"600"} } }
+  }, extra);
+}
+const gridOpts = { grid:{ color:"#E7E1D3" }, ticks:{ font:{ size:11, family:"'IBM Plex Sans'" } } };
+const noGrid = { grid:{ display:false }, ticks:{ font:{ size:10.5, family:"'IBM Plex Sans'" } } };
+const sites = ['South Africa','Northern Ireland','GST','Detroit','Baltimore','Middle East','Brooklyn'];
+
+function pairChart(id, localData, globalData, localLabel, globalLabel) {
+  new Chart(document.getElementById(id), {
+    type:'bar',
+    data:{ labels: sites, datasets:[
+      { label:localLabel, data:localData, backgroundColor:'#16324F', borderRadius:4 },
+      { label:globalLabel, data:globalData, backgroundColor:'#E2762B', borderRadius:4 },
+    ]},
+    plugins:[ChartDataLabels],
+    options: baseOpts({
+      plugins:{ legend:{display:false}, tooltip: baseOpts().plugins.tooltip,
+        datalabels:{ anchor:'end', align:'end', color:'#56636B', font:{weight:'600', size:10}, formatter:v=>v.toFixed(2) } },
+      scales:{ y:{ beginAtZero:true, max:5.4, ...gridOpts }, x:{ ...noGrid } }
+    })
+  });
+}
+pairChart('pairRoleInvolve', [4.00,3.71,4.00,3.80,4.25,4.33,3.67], [3.45,3.00,3.80,3.00,4.25,3.33,3.67], 'Role sat. (local)', 'Global involvement');
+pairChart('pairSeenHeard',   [4.27,4.29,4.40,3.80,4.75,4.33,4.00], [2.91,2.86,4.40,3.20,4.25,4.00,3.33], 'Seen/heard (local)', 'Seen/heard (global)');
+pairChart('pairCoreValues',  [4.09,4.43,4.20,4.00,5.00,3.67,4.00], [3.27,4.14,4.40,4.00,5.00,4.00,4.00], 'Core values (local)', 'Core values (global)');
+
+const gapData = [
+  {l:'Global Support Team', v:0.00}, {l:'Baltimore', v:0.19}, {l:'Brooklyn', v:0.25},
+  {l:'Detroit', v:0.30}, {l:'Middle East', v:0.50}, {l:'Northern Ireland', v:0.75}, {l:'South Africa', v:0.82},
+];
+new Chart(document.getElementById('gapChart'), {
+  type:'bar',
+  data:{ labels: gapData.map(d=>d.l), datasets:[{ data: gapData.map(d=>d.v), backgroundColor: gapData.map(d=> d.v<=0.2 ? '#3E7C5A' : d.v>=0.7 ? '#B14A3A' : '#E2762B'), borderRadius:4 }] },
+  plugins:[ChartDataLabels],
+  options: baseOpts({
+    indexAxis:'y',
+    plugins:{ legend:{display:false}, tooltip: baseOpts().plugins.tooltip,
+      datalabels:{ anchor:'end', align:'end', color:'#56636B', font:{weight:'600', size:11}, formatter:v=>v.toFixed(2) } },
+    scales:{ x:{ beginAtZero:true, max:1.0, ...gridOpts }, y:{ ...noGrid } }
+  })
+});
+
+const lbData = [
+  {n:'Joanne', s:'Northern Ireland', v:7}, {n:'Aoife', s:'Northern Ireland', v:3},
+  {n:'Thandeka', s:'South Africa', v:2}, {n:'Clark', s:'GST', v:2},
+  {n:'Rashawn', s:'Baltimore', v:2}, {n:'Alesha', s:'Brooklyn', v:2},
+  {n:'Matt', s:'Brooklyn', v:2}, {n:'Mike', s:'Detroit', v:2},
+  {n:'Naz (Nas)', s:'South Africa', v:1}, {n:'Thobani', s:'South Africa', v:1},
+  {n:'Sanele', s:'South Africa', v:1}, {n:'Haley', s:'GST', v:1},
+  {n:'Patrice', s:'Northern Ireland', v:1}, {n:'Myleana', s:'Baltimore', v:1},
+  {n:'Duha', s:'Middle East', v:1}, {n:'Jasmine', s:'Detroit', v:1},
+  {n:'Paula', s:'Northern Ireland', v:1}, {n:'Nat', s:'LA', v:1},
+];
+new Chart(document.getElementById('leaderboardChart'), {
+  type:'bar',
+  data:{ labels: lbData.map(d=>`${d.n} (${d.s})`), datasets:[{ data: lbData.map(d=>d.v), backgroundColor:'#E2762B', borderRadius:4 }] },
+  plugins:[ChartDataLabels],
+  options: baseOpts({
+    indexAxis:'y',
+    plugins:{ legend:{display:false}, tooltip: baseOpts().plugins.tooltip,
+      datalabels:{ anchor:'end', align:'end', color:'#56636B', font:{weight:'600', size:11} } },
+    scales:{ x:{ beginAtZero:true, max:8, ...gridOpts }, y:{ ...noGrid, ticks:{font:{size:10.5}} } }
+  })
+});
+
+const shoutoutSite = [
+  {l:'Northern Ireland', v:12}, {l:'South Africa', v:8}, {l:'Brooklyn', v:4},
+  {l:'Detroit', v:4}, {l:'GST', v:3}, {l:'Baltimore', v:3}, {l:'Middle East', v:1}, {l:'LA', v:1},
+];
+new Chart(document.getElementById('shoutoutSiteChart'), {
+  type:'bar',
+  data:{ labels: shoutoutSite.map(d=>d.l), datasets:[{ data: shoutoutSite.map(d=>d.v), backgroundColor:'#16324F', borderRadius:4 }] },
+  plugins:[ChartDataLabels],
+  options: baseOpts({
+    plugins:{ legend:{display:false}, tooltip: baseOpts().plugins.tooltip,
+      datalabels:{ anchor:'end', align:'start', color:'#fff', font:{weight:'600', size:11} } },
+    scales:{ y:{ beginAtZero:true, max:12, ...gridOpts }, x:{ ...noGrid } }
+  })
+});
+</script>
+
+</body>
+</html>
